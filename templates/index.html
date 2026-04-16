@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CNBC Sentiment Dashboard | Financial AI Analysis</title>
+    <meta name="description" content="AI-powered sentiment analysis and entity extraction for CNBC financial news feeds using FinVADER and spaCy.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="logo-area">
+                <span class="logo-icon">📊</span>
+                <h1>CNBC <span class="accent">Sentiment</span> Dashboard</h1>
+            </div>
+            <div class="status-bar">
+                <div class="status-item">
+                    <span class="status-dot"></span>
+                    <span id="market-status">Live Analysis</span>
+                </div>
+                <button id="refresh-btn" title="Refresh Feeds">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 4v6h-6M1 20v-6h6M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"></path></svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <nav class="tabs-nav" id="tabs-container">
+            <!-- Tabs will be injected here -->
+        </nav>
+
+        <section id="feed-content" class="feed-grid">
+            <div class="loading-state">
+                <div class="spinner"></div>
+                <p>Analyzing financial feeds with FinVADER...</p>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2024 Financial AI Insights. Powered by FinVADER & spaCy.</p>
+        </div>
+    </footer>
+
+    <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
