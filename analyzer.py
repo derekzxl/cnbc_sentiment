@@ -50,6 +50,42 @@ def get_sentiment(text):
         
     return {"label": label, "score": round(float(score), 4)}
 
+def combine_sentiments(title_sentiment, description_sentiment,
+                       title_present=True, description_present=True,
+                       title_weight=0.6):
+    """
+    Combines headline and description sentiment.
+
+    Headline receives 60% weight.
+    Description receives 40% weight.
+
+    If either is missing, use the available component alone.
+    """
+
+    if title_present and description_present:
+        score = (
+            title_sentiment["score"] * title_weight
+            + description_sentiment["score"] * (1 - title_weight)
+        )
+    elif title_present:
+        score = title_sentiment["score"]
+    elif description_present:
+        score = description_sentiment["score"]
+    else:
+        score = 0.0
+
+    if score > 0.05:
+        label = "Bullish"
+    elif score < -0.05:
+        label = "Bearish"
+    else:
+        label = "Neutral"
+
+    return {
+        "label": label,
+        "score": round(float(score), 4)
+    }
+
 def extract_nlp_features(text):
     """
     Uses spaCy to extract key subjects (nsubj, nsubjpass, pobj) and adjectives.
@@ -117,7 +153,17 @@ def fetch_and_analyze_feeds():
         for entry in feed.entries[:15]:
             title_text = entry.get("title", "No Title")
             description_text = entry.get("description", "")
-            sentiment = get_sentiment(description_text)
+            # Analyze headline and description separately
+            title_sentiment = get_sentiment(title_text)
+            description_sentiment = get_sentiment(description_text)
+
+            # Combine both scores (60% headline, 40% description)
+            sentiment = combine_sentiments(
+                title_sentiment,
+                description_sentiment,
+                title_present=bool(title_text.strip()),
+                description_present=bool(description_text.strip())
+            )
             
             # Extract subjects from title
             title_subjects, _ = extract_nlp_features(title_text)
@@ -130,6 +176,8 @@ def fetch_and_analyze_feeds():
                 "published": entry.get("published", ""),
                 "description": description_text,
                 "sentiment": sentiment,
+                "title_sentiment": title_sentiment,
+                "description_sentiment": description_sentiment,
                 "title_subjects": title_subjects,
                 "desc_subjects": desc_subjects,
                 "adjectives": adjectives
